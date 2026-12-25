@@ -1,0 +1,41 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-myties}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-my_ties}
+    volumes:
+      - my_ties_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-myties} -d ${POSTGRES_DB:-my_ties}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-myties}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-my_ties}
+      API_HOST: 0.0.0.0
+      API_PORT: 8080
+      STATIC_DIR: /app/static
+      UPLOAD_DIR: /app/uploads
+      SESSION_SECURE: ${SESSION_SECURE:-true}
+      CORS_ORIGIN: ${CORS_ORIGIN:-https://myties.example.com}
+      RUST_LOG: ${RUST_LOG:-my_ties_api=info,tower_http=info}
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    volumes:
+      - my_ties_uploads:/app/uploads
+
+volumes:
+  my_ties_pgdata:
+  my_ties_uploads:

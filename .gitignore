@@ -1,0 +1,31 @@
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# Rust / Cargo
+/backend/target/
+/backend/openapi.json
+backend/Cargo.lock.bak
+
+# Node / Frontend
+/frontend/node_modules/
+/frontend/dist/
+/frontend/.vite/
+/frontend/coverage/
+*.tsbuildinfo
+*.log
+
+# Database & local data
+*.sql.dump
+*.sqlite
+*.db
+/backend/uploads/
+/uploads/
+
+# Editor & OS
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
