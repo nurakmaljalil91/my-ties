@@ -75,6 +75,18 @@ cd backend && cargo run --bin export_openapi -- openapi.json
 cd ../frontend && npm run api:generate:local
 ```
 
+### Local Backups & Restore
+
+Back up your local PostgreSQL database and uploaded avatars into `~/my-ties-backups/` (verified with `pg_restore --list`, automatically pruning backups older than 30 days while always keeping at least the 5 newest):
+
+```bash
+# Create a verified backup
+./scripts/backup.sh
+
+# Restore a backup (creates a pre-restore safety snapshot first)
+./scripts/restore.sh ~/my-ties-backups/my_ties_YYYY-MM-DD_HHMMSS.dump
+```
+
 ## Contributing & AI Agents
 
 See [AGENTS.md](AGENTS.md) for architecture invariants, coding conventions, schema rules, and verification requirements.
